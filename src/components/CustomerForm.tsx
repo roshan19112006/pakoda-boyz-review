@@ -1,194 +1,214 @@
 "use client";
 
 import { useState } from "react";
-import { Send, User, Phone, CheckCircle2, AlertCircle, Copy, Check, MessageSquare } from "lucide-react";
-import { FeedbackReason } from "@/lib/types";
+import { Send, Star, AlertCircle, MessageSquare, Phone, User } from "lucide-react";
 import { submitCustomerFeedback } from "@/lib/db";
-import confetti from "canvas-confetti";
-import GoogleReviewButton from "./GoogleReviewButton";
+import { FeedbackReason } from "@/lib/types";
+import { QUICK_TAGS } from "@/lib/constants";
 
 interface CustomerFormProps {
-  rating: number;
-  reasons: FeedbackReason[];
-  onSuccess: (submittedData: {
+  rating: number; // 1 or 2
+  onSuccess: (data: {
+    feedback: string;
     rating: number;
-    reasons: FeedbackReason[];
-    comments: string;
-    customer_name: string;
+    submissionDate: string;
+    submissionTime: string;
+    whatsappStatus: string;
   }) => void;
 }
 
-export default function CustomerForm({
-  rating,
-  reasons,
-  onSuccess,
-}: CustomerFormProps) {
-  const [comments, setComments] = useState<string>("");
+export default function CustomerForm({ rating, onSuccess }: CustomerFormProps) {
+  const [feedback, setFeedback] = useState<string>("");
+  const [selectedTags, setSelectedTags] = useState<FeedbackReason[]>([]);
   const [customerName, setCustomerName] = useState<string>("");
   const [customerContact, setCustomerContact] = useState<string>("");
-  // Honeypot for spam bots
-  const [honeypot, setHoneypot] = useState<string>("");
-
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>("");
 
-  // Adaptive placeholder based on rating
-  const getPlaceholder = () => {
-    if (rating === 1) {
-      return "Please tell us what went wrong (e.g. cold food, missing item, wait time). Our management reads this directly.";
-    }
-    if (rating === 2) {
-      return "How can we improve? Let us know what didn't meet your expectations today.";
-    }
-    if (rating === 3) {
-      return "Tell us how we can turn your 3-star visit into a 5-star experience next time!";
-    }
-    if (rating === 4) {
-      return "What did you enjoy most about the biryani and starters today?";
-    }
-    return "Tell us why you loved PAKODA BOYZ BIRYANI! Mention your favourite dish, rice aroma, or staff experience!";
+  const toggleTag = (tag: FeedbackReason) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (honeypot) {
-      // Spam bot detected silently
-      return;
-    }
 
-    if (rating < 1 || rating > 5) {
-      setErrorMsg("Please select a star rating first.");
+    // 1. Validate that feedback has been entered
+    const trimmed = feedback.trim();
+    if (!trimmed) {
+      setErrorMessage("Please enter your feedback before submitting.");
       return;
     }
 
     setIsSubmitting(true);
-    setErrorMsg("");
+    setErrorMessage("");
 
     try {
+      // 2. Submit to backend API
       const res = await submitCustomerFeedback({
         rating,
-        reasons,
-        comments,
-        customer_name: customerName.trim() || "Valued Guest",
+        feedback: trimmed,
+        reasons: selectedTags,
+        customer_name: customerName.trim() || undefined,
         customer_contact: customerContact.trim() || undefined,
-        source: "nfc_qr_landing",
+        source: "nfc_qr_web",
       });
 
       if (res.success) {
-        // Trigger celebratory confetti for 4 and 5 stars
-        if (rating >= 4) {
-          try {
-            confetti({
-              particleCount: 80,
-              spread: 60,
-              origin: { y: 0.65 },
-              colors: ["#f59e0b", "#ef4444", "#10b981", "#3b82f6"],
-            });
-          } catch {
-            // Ignore if canvas is disabled
-          }
-        }
-
+        const now = new Date();
         onSuccess({
+          feedback: trimmed,
           rating,
-          reasons,
-          comments,
-          customer_name: customerName.trim() || "Valued Guest",
+          submissionDate: now.toLocaleDateString("en-IN", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          }),
+          submissionTime: now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          }),
+          whatsappStatus: res.whatsapp_status || "sent",
         });
       } else {
-        setErrorMsg(res.error || "Failed to submit. Please try again.");
+        setErrorMessage(res.error || "Failed to submit feedback. Please try again.");
       }
     } catch (err: any) {
-      setErrorMsg("An unexpected error occurred. Please try again.");
+      setErrorMessage("Connection error. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-4">
-      {/* Honeypot field for bot protection */}
-      <input
-        type="text"
-        name="website_url"
-        value={honeypot}
-        onChange={(e) => setHoneypot(e.target.value)}
-        className="hidden"
-        autoComplete="off"
-        tabIndex={-1}
-      />
-
-      {/* Comment text area */}
-      <div className="space-y-1.5">
-        <label
-          htmlFor="comments"
-          className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between"
-        >
-          <span>Tell us why you selected this rating:</span>
-          <span className="text-[11px] text-slate-400 font-normal">
-            {comments.length}/500
+    <div className="w-full space-y-4 animate-fadeIn">
+      {/* Google-style Apology Prompt Banner */}
+      <div className="bg-[#fef7e0] border border-[#f9ab00]/40 rounded-xl p-3.5 sm:p-4 text-left">
+        <p className="text-[#202124] text-sm sm:text-base font-semibold leading-snug">
+          We&apos;re sorry! Your experience matters to us. Please tell us how we can improve.
+        </p>
+        <div className="mt-2 flex items-center gap-2">
+          <span className="text-xs text-[#5f6368]">Selected Rating:</span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fbbc04]/20 text-[#b06000] border border-[#fbbc04]/40">
+            <Star className="w-3 h-3 fill-[#fbbc04] text-[#fbbc04]" />
+            {rating} {rating === 1 ? "Star" : "Stars"}
           </span>
+          <span className="text-[11px] text-[#70757a]">(Private Feedback to Management)</span>
+        </div>
+      </div>
+
+      {/* Google Chip Pills */}
+      <div className="space-y-1.5 text-left">
+        <label className="text-xs font-medium text-[#5f6368] flex items-center gap-1.5">
+          <MessageSquare className="w-3.5 h-3.5 text-[#1a73e8]" />
+          What can we improve? (Optional)
         </label>
-        <div className="relative">
+        <div className="flex flex-wrap gap-1.5">
+          {QUICK_TAGS.map((tag) => {
+            const isSelected = selectedTags.includes(tag as FeedbackReason);
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => toggleTag(tag as FeedbackReason)}
+                className={`text-xs px-3 py-1 rounded-full border transition-colors ${
+                  isSelected
+                    ? "bg-[#e8f0fe] text-[#1a73e8] border-[#1a73e8] font-medium"
+                    : "bg-white text-[#3c4043] border-[#dadce0] hover:bg-[#f1f3f4]"
+                }`}
+              >
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Feedback Form */}
+      <form onSubmit={handleSubmit} className="space-y-3.5 text-left">
+        {/* Feedback Textarea */}
+        <div className="space-y-1">
+          <label className="block text-xs font-medium text-[#3c4043]">
+            Share details of your experience <span className="text-[#d93025]">*</span>
+          </label>
           <textarea
-            id="comments"
-            rows={3}
-            maxLength={500}
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            placeholder={getPlaceholder()}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all duration-200 resize-none shadow-inner"
+            rows={4}
+            value={feedback}
+            onChange={(e) => {
+              setFeedback(e.target.value);
+              if (errorMessage) setErrorMessage("");
+            }}
+            placeholder="Please share your experience with us..."
+            className="w-full p-3 rounded-xl bg-white border border-[#dadce0] text-[#202124] placeholder-[#70757a] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-all text-sm leading-relaxed"
           />
         </div>
-      </div>
 
-      {/* Optional Contact info fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div className="relative">
-          <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-          <input
-            type="text"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Your Name (Optional)"
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all duration-200"
-          />
-        </div>
-        <div className="relative">
-          <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-          <input
-            type="tel"
-            value={customerContact}
-            onChange={(e) => setCustomerContact(e.target.value)}
-            placeholder="Phone / WhatsApp (Optional)"
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all duration-200"
-          />
-        </div>
-      </div>
+        {/* Optional Customer Details */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-[#5f6368]">
+              Your Name (Optional)
+            </label>
+            <div className="relative">
+              <User className="w-3.5 h-3.5 text-[#70757a] absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="e.g. Rahul"
+                className="w-full pl-8 pr-3 py-2 rounded-lg bg-white border border-[#dadce0] text-[#202124] placeholder-[#9aa0a6] text-xs focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8]"
+              />
+            </div>
+          </div>
 
-      {/* Error alert */}
-      {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs sm:text-sm flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          <span>{errorMsg}</span>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-[#5f6368]">
+              Mobile Number (Optional)
+            </label>
+            <div className="relative">
+              <Phone className="w-3.5 h-3.5 text-[#70757a] absolute left-3 top-2.5" />
+              <input
+                type="tel"
+                value={customerContact}
+                onChange={(e) => setCustomerContact(e.target.value)}
+                placeholder="For manager resolution"
+                className="w-full pl-8 pr-3 py-2 rounded-lg bg-white border border-[#dadce0] text-[#202124] placeholder-[#9aa0a6] text-xs focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8]"
+              />
+            </div>
+          </div>
         </div>
-      )}
 
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-      >
-        {isSubmitting ? (
-          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-        ) : (
-          <>
-            <Send className="w-4 h-4" />
-            <span>Submit Feedback</span>
-          </>
+        {/* Error message */}
+        {errorMessage && (
+          <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#fce8e6] border border-[#f28b82] text-[#c5221f] text-xs font-medium animate-fadeIn">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
         )}
-      </button>
-    </form>
+
+        {/* Submit Feedback Button - Google Blue */}
+        <div className="pt-1 flex items-center justify-end">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full sm:w-auto min-w-[140px] py-2.5 px-6 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white font-medium text-sm tracking-wide shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span>Submitting...</span>
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4" />
+                <span>Submit Feedback</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

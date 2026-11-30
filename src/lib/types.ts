@@ -24,17 +24,25 @@ export type FeedbackReason =
   | "Other";
 
 export interface FeedbackSubmission {
-  id?: string;
+  id: string;
   business_id?: string;
-  rating: number; // 1 to 5
-  reasons: FeedbackReason[];
-  comments: string;
+  restaurant_name: string;
+  rating: number; // 1 to 5 (1 or 2 for private feedback)
+  feedback_message: string;
+  submission_date: string; // e.g. "2026-11-30"
+  submission_time: string; // e.g. "01:25 PM IST"
+  whatsapp_status: "sent" | "logged" | "failed" | "mock_dispatched";
+  whatsapp_details?: {
+    recipient: string;
+    sent_at: string;
+    service: string;
+    message_preview: string;
+  };
+  reasons?: FeedbackReason[];
   customer_name?: string;
   customer_contact?: string;
   source?: string;
-  client_ip_hash?: string;
-  is_flagged_duplicate?: boolean;
-  created_at?: string;
+  created_at: string;
 }
 
 export interface FeedbackStats {
@@ -48,9 +56,10 @@ export interface FeedbackStats {
     5: number;
   };
   reasonsCount: Record<string, number>;
-  riceComplaintsCount: number;
-  serviceComplaintsCount: number;
-  foodTasteCount: number;
-  duplicateCount: number;
   recentList: FeedbackSubmission[];
+  whatsappStats: {
+    totalSent: number;
+    lastNotifiedAt?: string;
+    adminNumber: string;
+  };
 }

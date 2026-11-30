@@ -1,80 +1,76 @@
 "use client";
 
 import { useState } from "react";
-import { Star } from "lucide-react";
-import { RATING_PROMPTS } from "@/lib/constants";
+import { GoogleStarIcon } from "./GoogleReviewIcons";
 
 interface StarRatingProps {
   value: number;
   onChange: (rating: number) => void;
+  error?: string | null;
   disabled?: boolean;
 }
 
-export default function StarRating({ value, onChange, disabled }: StarRatingProps) {
+export const RATING_LABELS: Record<number, string> = {
+  1: "1 Star – Poor",
+  2: "2 Stars – Needs Improvement",
+  3: "3 Stars – Good",
+  4: "4 Stars – Very Good",
+  5: "5 Stars – Excellent",
+};
+
+export default function StarRating({ value, onChange, error, disabled }: StarRatingProps) {
   const [hoverRating, setHoverRating] = useState<number>(0);
 
-  const activeRating = hoverRating || value;
+  const displayRating = hoverRating || value;
+
+  const handleStarClick = (star: number) => {
+    if (disabled) return;
+    onChange(star);
+  };
 
   return (
-    <div className="w-full flex flex-col items-center">
-      {/* 5 Stars row */}
-      <div 
-        className="flex items-center justify-center gap-2 sm:gap-3 py-2"
+    <section className="flex flex-col items-center px-4 pt-2 pb-5" aria-label="Overall rating">
+      <div
+        className="flex items-center justify-center gap-3.5 sm:gap-4"
+        role="radiogroup"
+        aria-label="Rate your overall experience"
         onMouseLeave={() => setHoverRating(0)}
       >
         {[1, 2, 3, 4, 5].map((star) => {
-          const isFilled = star <= activeRating;
-          const isCurrentSelected = star === value;
-
+          const filled = star <= displayRating;
           return (
             <button
               key={star}
               type="button"
-              disabled={disabled}
-              onClick={() => onChange(star)}
+              role="radio"
+              aria-checked={value === star}
+              aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
               onMouseEnter={() => setHoverRating(star)}
-              className={`p-1.5 sm:p-2.5 rounded-full transition-all duration-200 transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 active:scale-90 ${
-                isFilled
-                  ? "text-amber-400 drop-shadow-[0_2px_8px_rgba(251,188,4,0.45)] hover:scale-115"
-                  : "text-slate-300 dark:text-slate-700 hover:text-slate-400 dark:hover:text-slate-600 hover:scale-105"
-              } ${isCurrentSelected ? "animate-star-pop scale-110" : ""}`}
-              aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
+              onClick={() => handleStarClick(star)}
+              className="p-1 rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-90 focus-visible:outline-2 focus-visible:outline-[#8AB4F8] cursor-pointer"
             >
-              <Star
-                className="w-10 h-10 sm:w-12 sm:h-12 transition-colors duration-200"
-                fill={isFilled ? "currentColor" : "none"}
-                strokeWidth={isFilled ? 1.5 : 1.8}
+              <GoogleStarIcon
+                filled={filled}
+                className="w-9 h-9 sm:w-10 sm:h-10 transition-all duration-150"
               />
             </button>
           );
         })}
       </div>
 
-      {/* Dynamic Feedback label below stars */}
-      <div className="min-h-[2.5rem] mt-1 text-center transition-all duration-300">
-        {activeRating > 0 ? (
-          <div className="animate-fadeIn">
-            <span
-              className={`inline-block font-semibold text-base sm:text-lg tracking-tight ${
-                activeRating >= 4
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : activeRating === 3
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-rose-600 dark:text-rose-400"
-              }`}
-            >
-              {RATING_PROMPTS[activeRating]?.label}
-            </span>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              {RATING_PROMPTS[activeRating]?.subtext}
-            </p>
-          </div>
-        ) : (
-          <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500 italic">
-            Tap a star to rate your dining experience
+      <div className="min-h-6 mt-2.5 flex items-center justify-center">
+        {displayRating > 0 ? (
+          <p className="text-[14px] font-medium text-[#E8EAED] animate-fade-slide tracking-[0.01em]">
+            {RATING_LABELS[displayRating]}
           </p>
+        ) : error ? (
+          <p role="alert" className="text-[13px] text-[#F28B82] animate-fade-slide">
+            {error}
+          </p>
+        ) : (
+          <p className="text-[13px] text-[#9AA0A6]">Tap a star to rate</p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

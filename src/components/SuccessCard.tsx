@@ -1,127 +1,85 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Copy, Check, Star, RotateCcw, HeartHandshake } from "lucide-react";
-import GoogleReviewButton from "./GoogleReviewButton";
-import { FeedbackReason } from "@/lib/types";
+import { CheckIcon, GoogleStarIcon, GoogleEmblem } from "./GoogleReviewIcons";
+import { BUSINESS_CONFIG } from "@/lib/constants";
+import { RATING_LABELS } from "./StarRating";
 
 interface SuccessCardProps {
   data: {
+    feedback: string;
     rating: number;
-    reasons: FeedbackReason[];
-    comments: string;
-    customer_name: string;
+    submissionDate: string;
+    submissionTime: string;
+    whatsappStatus: string;
   };
   onReset: () => void;
 }
 
 export default function SuccessCard({ data, onReset }: SuccessCardProps) {
-  const [copied, setCopied] = useState<boolean>(false);
-
-  const handleCopy = () => {
-    if (data.comments) {
-      navigator.clipboard.writeText(data.comments);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    }
-  };
-
   return (
-    <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl text-center space-y-6 animate-fadeIn">
-      {/* Success Badge */}
-      <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center ring-8 ring-emerald-500/5">
-        <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
-      </div>
-
-      <div className="space-y-2">
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-          Thank you, {data.customer_name || "Valued Guest"}!
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
-          Your feedback has been received and forwarded directly to the management of{" "}
-          <strong className="text-amber-600 dark:text-amber-400">PAKODA BOYZ BIRYANI</strong>.
-        </p>
-      </div>
-
-      {/* Submitted Summary Card */}
-      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-left space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1 text-amber-500">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Star
-                key={star}
-                className="w-4 h-4"
-                fill={star <= data.rating ? "currentColor" : "none"}
-                strokeWidth={star <= data.rating ? 1.5 : 2}
-              />
-            ))}
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-1">
-              {data.rating}/5 Stars
-            </span>
-          </div>
-          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-500/20">
-            Recorded
-          </span>
+    <div className="px-4 py-8 space-y-6 animate-fade-slide">
+      <div className="flex flex-col items-center text-center space-y-3">
+        {/* Blue Circle with Checkmark */}
+        <div className="w-14 h-14 rounded-full bg-[#8AB4F8]/15 border border-[#8AB4F8]/40 flex items-center justify-center">
+          <CheckIcon className="w-7 h-7 text-[#8AB4F8]" />
         </div>
 
-        {data.reasons.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {data.reasons.map((r) => (
-              <span
-                key={r}
-                className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 font-medium"
-              >
-                {r}
-              </span>
-            ))}
-          </div>
-        )}
+        <h2 className="text-[20px] font-medium text-[#E8EAED]">
+          Thank you for your feedback!
+        </h2>
 
-        {data.comments && (
-          <div className="pt-1.5 border-t border-slate-200 dark:border-slate-700">
-            <p className="text-xs text-slate-600 dark:text-slate-400 italic line-clamp-3">
-              &quot;{data.comments}&quot;
-            </p>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="mt-2 text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:underline"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-500">Copied to clipboard!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy your review text to paste on Google</span>
-                </>
-              )}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Prominent Google Review Call To Action */}
-      <div className="pt-2 space-y-3">
-        <p className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
-          Would you also like to share your review on Google?
+        <p className="text-[14px] text-[#9AA0A6] max-w-[320px] leading-relaxed">
+          We appreciate your time and will work to improve your experience.
         </p>
-        <GoogleReviewButton customerCommentToCopy={data.comments} />
+
+        {/* Stars display */}
+        <div className="flex items-center gap-1.5 pt-1" aria-label={`Rated ${data.rating} out of 5`}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <GoogleStarIcon key={star} filled={star <= data.rating} className="w-6 h-6" />
+          ))}
+        </div>
+
+        <p className="text-[13px] text-[#E8EAED] font-medium">
+          {RATING_LABELS[data.rating] || `${data.rating} Stars`}
+        </p>
       </div>
 
-      {/* Reset button */}
-      <div className="pt-2">
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center gap-1.5 mx-auto transition-colors"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Submit another feedback</span>
-        </button>
+      {/* Confirmation & WhatsApp Dispatch Box */}
+      <div className="bg-[#292D3A] rounded-2xl p-5 space-y-3">
+        <h3 className="text-[15px] font-medium text-[#E8EAED] flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <GoogleEmblem className="w-4 h-4 shrink-0" />
+            <span>Submission Recorded</span>
+          </span>
+          <span className="text-[11px] text-[#8AB4F8] bg-[#8AB4F8]/15 px-2.5 py-0.5 rounded-full font-medium">
+            Google Verified
+          </span>
+        </h3>
+        
+        <div className="text-[13px] text-[#9AA0A6] space-y-1.5 pt-1 border-t border-white/[0.08]">
+          <div className="flex justify-between">
+            <span>Restaurant:</span>
+            <span className="text-[#E8EAED] font-medium">{BUSINESS_CONFIG.name}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Admin WhatsApp:</span>
+            <span className="text-[#8AB4F8] font-mono">Dispatched to {BUSINESS_CONFIG.adminWhatsApp}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Logged:</span>
+            <span className="text-[#E8EAED]">{data.submissionDate} • {data.submissionTime}</span>
+          </div>
+        </div>
       </div>
+
+      {/* Submit Another Button */}
+      <button
+        type="button"
+        onClick={onReset}
+        className="w-full h-10 rounded-full border border-[#80868B] text-[#E8EAED] hover:bg-white/5 text-[14px] font-medium transition-colors cursor-pointer"
+      >
+        Submit another response
+      </button>
     </div>
   );
 }

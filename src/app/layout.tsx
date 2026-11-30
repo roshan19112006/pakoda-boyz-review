@@ -3,17 +3,15 @@ import "./globals.css";
 import { BUSINESS_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: `${BUSINESS_CONFIG.name} | Customer Review & Feedback`,
-  description: "Share your genuine dining experience at PAKODA BOYZ BIRYANI. Powered by RYNEX Smart Tap.",
-  keywords: ["Pakoda Boyz Biryani", "Biryani Review", "Customer Feedback", "Google Review", "RYNEX"],
-  authors: [{ name: "RYNEX Smart Review" }],
+  title: `${BUSINESS_CONFIG.name} — Review`,
+  description: "Share your genuine dining experience at PAKODA BOYZ BIRYANI.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: "cover",
+  themeColor: "#1F1F1F",
 };
 
 export default function RootLayout({
@@ -23,7 +21,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-amber-500 selection:text-white">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-[#1F1F1F] text-[#E8EAED] antialiased selection:bg-[#8AB4F8]/30">
         {children}
       </body>
     </html>

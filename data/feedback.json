@@ -1,0 +1,144 @@
+[
+  {
+    "id": "fb_1796047793298_w46hn",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 2,
+    "feedback_message": "Taste was okay but waited 35 minutes for food during Sunday lunch rush.",
+    "submission_date": "30 Nov 2026",
+    "submission_time": "07:39 pm",
+    "whatsapp_status": "mock_dispatched",
+    "whatsapp_details": {
+      "recipient": "9003096662",
+      "sent_at": "2026-11-30T14:09:53.298Z",
+      "service": "backend_dispatcher",
+      "message_preview": "*NEW CUSTOMER FEEDBACK*\n\nRestaurant: Pakoda Boyz Biryani\nRating: 2 Stars\nFeedback: Taste was okay but waited 35 minutes for food during Sunday lunch rush.\nDate: 30 Nov 2026\nTime: 07:39 pm"
+    },
+    "reasons": [
+      "Service speed"
+    ],
+    "customer_name": "Kavitha M.",
+    "customer_contact": "9840223344",
+    "source": "nfc_qr_landing",
+    "created_at": "2026-11-30T14:09:53.297Z"
+  },
+  {
+    "id": "fb_1796047793279_rx23c",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 1,
+    "feedback_message": "Chicken dum biryani was cold and mutton pieces were tough. Please look into this.",
+    "submission_date": "30 Nov 2026",
+    "submission_time": "07:39 pm",
+    "whatsapp_status": "mock_dispatched",
+    "whatsapp_details": {
+      "recipient": "9003096662",
+      "sent_at": "2026-11-30T14:09:53.279Z",
+      "service": "backend_dispatcher",
+      "message_preview": "*NEW CUSTOMER FEEDBACK*\n\nRestaurant: Pakoda Boyz Biryani\nRating: 1 Star\nFeedback: Chicken dum biryani was cold and mutton pieces were tough. Please look into this.\nDate: 30 Nov 2026\nTime: 07:39 pm"
+    },
+    "reasons": [
+      "Food temperature",
+      "Biryani taste"
+    ],
+    "customer_name": "Suresh K.",
+    "customer_contact": "9003096662",
+    "source": "nfc_qr_landing",
+    "created_at": "2026-11-30T14:09:53.221Z"
+  },
+  {
+    "id": "fb_1796025942275_qalr8",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 2,
+    "feedback_message": "Chicken biryani was slightly salty and delivery took longer than expected.",
+    "submission_date": "30 Nov 2026",
+    "submission_time": "01:35 pm",
+    "whatsapp_status": "mock_dispatched",
+    "whatsapp_details": {
+      "recipient": "9003096662",
+      "sent_at": "2026-11-30T08:05:42.275Z",
+      "service": "backend_dispatcher",
+      "message_preview": "*NEW CUSTOMER FEEDBACK*\n\nRestaurant: Pakoda Boyz Biryani\nRating: 2 Stars\nFeedback: Chicken biryani was slightly salty and delivery took longer than expected.\nDate: 30 Nov 2026\nTime: 01:35 pm"
+    },
+    "reasons": [],
+    "customer_name": "Anonymous Guest",
+    "source": "nfc_qr_web",
+    "created_at": "2026-11-30T08:05:42.275Z"
+  },
+  {
+    "id": "fb_1796025833691_97xxz",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 2,
+    "feedback_message": "Taste was okay but waited 35 minutes for food during Sunday lunch rush.",
+    "submission_date": "30 Nov 2026",
+    "submission_time": "01:33 pm",
+    "whatsapp_status": "mock_dispatched",
+    "whatsapp_details": {
+      "recipient": "9003096662",
+      "sent_at": "2026-11-30T08:03:53.691Z",
+      "service": "backend_dispatcher",
+      "message_preview": "*NEW CUSTOMER FEEDBACK*\n\nRestaurant: Pakoda Boyz Biryani\nRating: 2 Stars\nFeedback: Taste was okay but waited 35 minutes for food during Sunday lunch rush.\nDate: 30 Nov 2026\nTime: 01:33 pm"
+    },
+    "reasons": [
+      "Service speed"
+    ],
+    "customer_name": "Kavitha M.",
+    "customer_contact": "9840223344",
+    "source": "nfc_qr_landing",
+    "created_at": "2026-11-30T08:03:53.691Z"
+  },
+  {
+    "id": "fb_1796025833666_8scl1",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 1,
+    "feedback_message": "Chicken dum biryani was cold and mutton pieces were tough. Please look into this.",
+    "submission_date": "30 Nov 2026",
+    "submission_time": "01:33 pm",
+    "whatsapp_status": "mock_dispatched",
+    "whatsapp_details": {
+      "recipient": "9003096662",
+      "sent_at": "2026-11-30T08:03:53.666Z",
+      "service": "backend_dispatcher",
+      "message_preview": "*NEW CUSTOMER FEEDBACK*\n\nRestaurant: Pakoda Boyz Biryani\nRating: 1 Star\nFeedback: Chicken dum biryani was cold and mutton pieces were tough. Please look into this.\nDate: 30 Nov 2026\nTime: 01:33 pm"
+    },
+    "reasons": [
+      "Food temperature",
+      "Biryani taste"
+    ],
+    "customer_name": "Suresh K.",
+    "customer_contact": "9003096662",
+    "source": "nfc_qr_landing",
+    "created_at": "2026-11-30T08:03:53.584Z"
+  },
+  {
+    "id": "fb-seed-1",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 1,
+    "feedback_message": "The biryani took 40 minutes to arrive and the rice was lukewarm.",
+    "submission_date": "2026-11-28",
+    "submission_time": "08:15 PM IST",
+    "whatsapp_status": "mock_dispatched",
+    "reasons": [
+      "Service quality",
+      "Food temperature"
+    ],
+    "customer_name": "Rahul Verma",
+    "customer_contact": "9876543210",
+    "source": "qr_nfc",
+    "created_at": "2026-11-28T20:03:53.669Z"
+  },
+  {
+    "id": "fb-seed-2",
+    "restaurant_name": "Pakoda Boyz Biryani",
+    "rating": 2,
+    "feedback_message": "Starters were crispy but the salt level in chicken dum biryani was a bit high today.",
+    "submission_date": "2026-11-29",
+    "submission_time": "01:30 PM IST",
+    "whatsapp_status": "mock_dispatched",
+    "reasons": [
+      "Biryani taste"
+    ],
+    "customer_name": "Deepa S.",
+    "customer_contact": "9840112233",
+    "source": "qr_nfc",
+    "created_at": "2026-11-29T14:03:53.669Z"
+  }
+]

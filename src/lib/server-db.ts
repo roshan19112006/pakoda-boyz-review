@@ -173,7 +173,7 @@ export async function getStoredStats(): Promise<FeedbackStats> {
     whatsappStats: {
       totalSent: whatsappSentCount,
       lastNotifiedAt,
-      adminNumber: "9003096662",
+      adminNumber: "9489447111",
     },
   };
 }

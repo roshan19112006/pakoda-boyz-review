@@ -1,10 +1,10 @@
 /**
  * WhatsApp Notification Service for Pakoda Boyz Biryani Admin
- * Admin Number: 9003096662 (India +91)
+ * Admin Number: 9489447111 (India +91)
  */
 
-export const ADMIN_WHATSAPP_NUMBER = "9003096662";
-export const ADMIN_WHATSAPP_INTERNATIONAL = "919003096662";
+export const ADMIN_WHATSAPP_NUMBER = "9489447111";
+export const ADMIN_WHATSAPP_INTERNATIONAL = "919489447111";
 
 export interface WhatsAppNotificationPayload {
   restaurantName: string;
@@ -49,7 +49,7 @@ export function formatWhatsAppMessage(payload: WhatsAppNotificationPayload): str
 }
 
 /**
- * Dispatches WhatsApp Notification to Admin (9003096662)
+ * Dispatches WhatsApp Notification to Admin (9489447111)
  * Supports WhatsApp Business Cloud API (Meta), Twilio WhatsApp, or secure audit log fallback.
  */
 export async function sendAdminWhatsAppNotification(

@@ -44,7 +44,7 @@ async function testAPI() {
       rating: 1,
       feedback: "Chicken dum biryani was cold and mutton pieces were tough. Please look into this.",
       customer_name: "Suresh K.",
-      customer_contact: "9003096662",
+      customer_contact: "9489447111",
       reasons: ["Food temperature", "Biryani taste"],
     }),
   });
@@ -54,10 +54,10 @@ async function testAPI() {
   if (
     sub1Res.status === 200 &&
     sub1Json.success &&
-    sub1Json.whatsapp_recipient === "9003096662" &&
+    sub1Json.whatsapp_recipient === "9489447111" &&
     sub1Json.message.includes("Thank you for your feedback! We appreciate your time and will work to improve your experience.")
   ) {
-    console.log("✅ Passed: 1-star feedback stored, WhatsApp dispatched to 9003096662, and correct success message returned.\n");
+    console.log("✅ Passed: 1-star feedback stored, WhatsApp dispatched to 9489447111, and correct success message returned.\n");
   } else {
     console.error("❌ Failed 1-star submission\n");
   }
@@ -81,7 +81,7 @@ async function testAPI() {
   if (
     sub2Res.status === 200 &&
     sub2Json.success &&
-    sub2Json.whatsapp_recipient === "9003096662"
+    sub2Json.whatsapp_recipient === "9489447111"
   ) {
     console.log("✅ Passed: 2-star feedback stored and WhatsApp dispatched.\n");
   } else {
@@ -98,7 +98,7 @@ async function testAPI() {
     whatsappSent: statsJson.stats.whatsappStats.totalSent,
     adminNumber: statsJson.stats.whatsappStats.adminNumber,
   });
-  if (statsJson.stats.whatsappStats.adminNumber === "9003096662") {
+  if (statsJson.stats.whatsappStats.adminNumber === "9489447111") {
     console.log("✅ Passed: Admin WhatsApp number verified in analytics\n");
   }
 

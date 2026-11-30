@@ -29,9 +29,9 @@ export default function StarRating({ value, onChange, error, disabled }: StarRat
   };
 
   return (
-    <section className="flex flex-col items-center px-4 pt-2 pb-5" aria-label="Overall rating">
+    <section className="flex flex-col items-center px-4 md:px-8 pt-2 pb-5 md:py-6" aria-label="Overall rating">
       <div
-        className="flex items-center justify-center gap-3.5 sm:gap-4"
+        className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6"
         role="radiogroup"
         aria-label="Rate your overall experience"
         onMouseLeave={() => setHoverRating(0)}
@@ -47,28 +47,28 @@ export default function StarRating({ value, onChange, error, disabled }: StarRat
               aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
               onMouseEnter={() => setHoverRating(star)}
               onClick={() => handleStarClick(star)}
-              className="p-1 rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-90 focus-visible:outline-2 focus-visible:outline-[#8AB4F8] cursor-pointer"
+              className="p-1 md:p-1.5 rounded-full transition-transform duration-150 ease-out hover:scale-115 active:scale-90 focus-visible:outline-2 focus-visible:outline-[#8AB4F8] cursor-pointer"
             >
               <GoogleStarIcon
                 filled={filled}
-                className="w-9 h-9 sm:w-10 sm:h-10 transition-all duration-150"
+                className="w-9 h-9 sm:w-11 sm:h-11 md:w-13 md:h-13 transition-all duration-150"
               />
             </button>
           );
         })}
       </div>
 
-      <div className="min-h-6 mt-2.5 flex items-center justify-center">
+      <div className="min-h-6 md:min-h-7 mt-2.5 md:mt-3 flex items-center justify-center">
         {displayRating > 0 ? (
-          <p className="text-[14px] font-medium text-[#E8EAED] animate-fade-slide tracking-[0.01em]">
+          <p className="text-[14px] sm:text-[15px] md:text-[16px] font-medium text-[#E8EAED] animate-fade-slide tracking-[0.01em]">
             {RATING_LABELS[displayRating]}
           </p>
         ) : error ? (
-          <p role="alert" className="text-[13px] text-[#F28B82] animate-fade-slide">
+          <p role="alert" className="text-[13px] md:text-[14px] text-[#F28B82] animate-fade-slide">
             {error}
           </p>
         ) : (
-          <p className="text-[13px] text-[#9AA0A6]">Tap a star to rate</p>
+          <p className="text-[13px] md:text-[14px] text-[#9AA0A6]">Tap a star to rate</p>
         )}
       </div>
     </section>

@@ -213,13 +213,14 @@ export default function ReviewLandingPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#161616] flex justify-center">
+    <div className="min-h-[100dvh] bg-[#161616] flex flex-col items-center justify-start py-0 md:py-8 lg:py-12 px-0 md:px-4">
+      {/* Container: Mobile-first (max-w-[430px]) on phones, spacious elegant card (max-w-2xl / 3xl) on desktop */}
       <div
         ref={topRef}
-        className="w-full max-w-[430px] min-h-[100dvh] bg-[#1F1F1F] text-[#E8EAED] flex flex-col relative shadow-2xl"
+        className="w-full max-w-[430px] md:max-w-2xl lg:max-w-3xl min-h-[100dvh] md:min-h-0 bg-[#1F1F1F] text-[#E8EAED] flex flex-col relative md:rounded-3xl md:border md:border-[#3C4043]/70 md:shadow-2xl md:overflow-hidden transition-all duration-200"
       >
         {/* Sticky Header with Google Emblem */}
-        <header className="sticky top-0 z-20 h-14 bg-[#1F1F1F] px-2 grid grid-cols-[44px_1fr_44px] items-center border-b border-white/[0.06]">
+        <header className="sticky top-0 z-20 h-14 md:h-16 bg-[#1F1F1F] px-2 md:px-6 grid grid-cols-[44px_1fr_44px] items-center border-b border-white/[0.06]">
           <button
             type="button"
             onClick={() => {
@@ -237,8 +238,8 @@ export default function ReviewLandingPage() {
 
           {/* Centered Restaurant Name with Google Emblem */}
           <div className="flex items-center justify-center gap-2 min-w-0 px-1">
-            <GoogleEmblem className="w-5 h-5 shrink-0" />
-            <h1 className="text-[17px] sm:text-[18px] font-normal tracking-[0.015em] text-[#E8EAED] truncate">
+            <GoogleEmblem className="w-5 h-5 md:w-6 md:h-6 shrink-0" />
+            <h1 className="text-[17px] sm:text-[18px] md:text-[20px] font-normal tracking-[0.015em] text-[#E8EAED] text-center truncate">
               {BUSINESS_CONFIG.name}
             </h1>
           </div>
@@ -249,7 +250,7 @@ export default function ReviewLandingPage() {
             className="w-10 h-10 rounded-full flex items-center justify-center text-[#9AA0A6] hover:text-[#E8EAED] hover:bg-white/10 transition-colors"
             title="Admin Dashboard"
           >
-            <LayoutDashboard className="w-4 h-4" />
+            <LayoutDashboard className="w-4 h-4 md:w-5 md:h-5" />
           </Link>
         </header>
 
@@ -259,34 +260,34 @@ export default function ReviewLandingPage() {
           <SuccessCard data={submittedData} onReset={handleReset} />
         ) : (
           // Review & Feedback Form
-          <form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col pb-24">
+          <form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col pb-24 md:pb-6">
             {/* Reviewer info with Google Emblem badge */}
-            <section className="px-4 pt-3 pb-2 flex items-center gap-3" aria-label="Reviewer info">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-md p-2">
+            <section className="px-4 md:px-8 pt-3 md:pt-6 pb-2 md:pb-3 flex items-center gap-3 md:gap-4" aria-label="Reviewer info">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white flex items-center justify-center shrink-0 shadow-md p-2">
                 <GoogleEmblem className="w-full h-full" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <p className="text-[15px] font-medium text-[#E8EAED] leading-tight">
+                <div className="flex items-center gap-1.5 md:gap-2">
+                  <p className="text-[15px] md:text-[17px] font-medium text-[#E8EAED] leading-tight">
                     Google Reviews
                   </p>
-                  <span className="text-[11px] font-medium text-[#8AB4F8] bg-[#8AB4F8]/15 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] md:text-[12px] font-medium text-[#8AB4F8] bg-[#8AB4F8]/15 px-2.5 py-0.5 rounded-full">
                     Official
                   </span>
                 </div>
-                <p className="text-[13px] text-[#9AA0A6] leading-snug mt-0.5">
+                <p className="text-[13px] md:text-[14px] text-[#9AA0A6] leading-snug mt-0.5">
                   Posting publicly across Google
                 </p>
               </div>
             </section>
 
             {/* Google Verified Business Banner */}
-            <div className="mx-4 my-2 px-3.5 py-2 rounded-xl bg-[#292D3A] border border-[#3C4043] flex items-center justify-between text-xs text-[#9AA0A6]">
+            <div className="mx-4 md:mx-8 my-2 md:my-3 px-3.5 md:px-5 py-2 md:py-2.5 rounded-xl md:rounded-2xl bg-[#292D3A] border border-[#3C4043] flex items-center justify-between text-xs md:text-sm text-[#9AA0A6]">
               <div className="flex items-center gap-2">
-                <GoogleEmblem className="w-4 h-4 shrink-0" />
+                <GoogleEmblem className="w-4 h-4 md:w-5 md:h-5 shrink-0" />
                 <span className="text-[#E8EAED] font-medium">Verified Google Business Profile</span>
               </div>
-              <span className="text-[#8AB4F8] text-[11px] font-medium">Maps &amp; Search</span>
+              <span className="text-[#8AB4F8] text-[11px] md:text-xs font-medium">Maps &amp; Search</span>
             </div>
 
             {/* 5-Star Overall Rating Component */}
@@ -298,13 +299,13 @@ export default function ReviewLandingPage() {
 
             {/* 1 or 2 STARS: Private feedback form sections */}
             {(rating === 1 || rating === 2) && (
-              <div className="space-y-4 animate-fade-slide">
+              <div className="space-y-4 md:space-y-6 animate-fade-slide">
                 {/* Apology Callout */}
-                <div className="mx-4 bg-[#292D3A] border-l-4 border-[#FABB05] rounded-r-xl p-3.5 text-left">
-                  <p className="text-[14px] font-medium text-[#E8EAED] leading-snug">
+                <div className="mx-4 md:mx-8 bg-[#292D3A] border-l-4 border-[#FABB05] rounded-r-xl md:rounded-r-2xl p-3.5 md:p-5 text-left">
+                  <p className="text-[14px] md:text-[16px] font-medium text-[#E8EAED] leading-snug">
                     We&apos;re sorry! Your experience matters to us. Please tell us how we can improve.
                   </p>
-                  <p className="text-[12px] text-[#9AA0A6] mt-1">
+                  <p className="text-[12px] md:text-[13px] text-[#9AA0A6] mt-1">
                     Your feedback is routed directly to management on WhatsApp (9489447111).
                   </p>
                 </div>
@@ -316,7 +317,7 @@ export default function ReviewLandingPage() {
                 />
 
                 {/* Written review textarea */}
-                <section className="px-4 pb-4" aria-label="Written review">
+                <section className="px-4 md:px-8 pb-4 md:pb-2" aria-label="Written review">
                   <textarea
                     value={feedback}
                     onChange={(e) => {
@@ -325,10 +326,10 @@ export default function ReviewLandingPage() {
                     }}
                     placeholder="Please share your experience with us..."
                     rows={5}
-                    className="w-full min-h-[138px] bg-transparent border border-[#9AA0A6] focus:border-[#8AB4F8] focus:outline-none rounded-[10px] px-4 py-3.5 text-[15px] leading-[1.45] text-[#E8EAED] placeholder:text-[#9AA0A6] resize-y transition-colors"
+                    className="w-full min-h-[138px] md:min-h-[160px] bg-transparent border border-[#9AA0A6] focus:border-[#8AB4F8] focus:outline-none rounded-[10px] md:rounded-xl px-4 md:px-5 py-3.5 md:py-4 text-[15px] md:text-[16px] leading-[1.45] text-[#E8EAED] placeholder:text-[#9AA0A6] resize-y transition-colors"
                   />
                   {formError && (
-                    <p className="text-[13px] text-[#F28B82] mt-1.5 animate-fade-slide">
+                    <p className="text-[13px] md:text-[14px] text-[#F28B82] mt-1.5 animate-fade-slide">
                       {formError}
                     </p>
                   )}
@@ -349,13 +350,13 @@ export default function ReviewLandingPage() {
               </div>
             )}
 
-            {/* Fixed Bottom Action Bar */}
-            <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
-              <div className="w-full max-w-[430px] bg-[#1F1F1F]/95 backdrop-blur-sm px-4 py-3 border-t border-white/[0.06] pointer-events-auto">
+            {/* Bottom Action Bar: Fixed on mobile, integrated cleanly at the end of card on desktop */}
+            <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none md:static md:pointer-events-auto md:p-0">
+              <div className="w-full max-w-[430px] md:max-w-none bg-[#1F1F1F]/95 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none px-4 md:px-8 py-3 md:py-6 border-t md:border-t-0 border-white/[0.06] pointer-events-auto flex items-center justify-end">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-11 rounded-full bg-[#8AB4F8] hover:bg-[#9CC0F9] active:bg-[#7AA7F5] text-[#062E6F] font-medium text-[15px] transition-all cursor-pointer shadow-sm flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full md:w-auto md:min-w-[200px] h-11 md:h-12 px-8 rounded-full bg-[#8AB4F8] hover:bg-[#9CC0F9] active:bg-[#7AA7F5] text-[#062E6F] font-semibold text-[15px] md:text-[16px] transition-all cursor-pointer shadow-sm flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <div className="w-5 h-5 border-2 border-[#062E6F] border-t-transparent rounded-full animate-spin"></div>
@@ -368,6 +369,12 @@ export default function ReviewLandingPage() {
           </form>
         )}
       </div>
+
+      {/* Desktop Footer note */}
+      <footer className="hidden md:block text-center text-xs text-[#70757a] py-6 space-y-1">
+        <p>PAKODA BOYZ BIRYANI • Verified Google Review System</p>
+        <p className="text-[11px] text-[#5f6368]">Optimized for mobile NFC/QR scans and desktop browsers</p>
+      </footer>
     </div>
   );
 }

@@ -164,12 +164,7 @@ export default function ReviewLandingPage() {
     )}`;
 
     try {
-      // 1. Immediately launch WhatsApp to deliver the feedback to 9489447111
-      if (typeof window !== "undefined") {
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-      }
-
-      // 2. Also save to backend database
+      // 1. Submit to backend API (saves to DB and sends WhatsApp notification to admin from the backend)
       const reasonsList = [
         categoryScores.food > 0 && `Food: ${categoryScores.food}/5`,
         categoryScores.service > 0 && `Service: ${categoryScores.service}/5`,
@@ -178,33 +173,32 @@ export default function ReviewLandingPage() {
         photos.length > 0 && `${photos.length} photos attached`,
       ].filter(Boolean) as string[];
 
-      await submitCustomerFeedback({
+      const result = await submitCustomerFeedback({
         rating,
         feedback: trimmed,
         reasons: reasonsList as any,
         source: "google_dark_web",
       });
 
-      // 3. Display success screen on the same page
+      // 2. Display success confirmation on the exact same page
+      // Client work is complete; no redirection or WhatsApp opening on the client
       setSubmittedData({
         feedback: trimmed,
         rating,
         submissionDate,
         submissionTime,
-        whatsappStatus: "sent",
-        whatsappUrl,
+        whatsappStatus: result.whatsapp_status || "sent",
         whatsappMessage,
       });
     } catch (err: any) {
       console.error("Submission error:", err);
-      // Even if offline, show success with direct WhatsApp option
+      // Graceful fallback display on same page
       setSubmittedData({
         feedback: trimmed,
         rating,
         submissionDate,
         submissionTime,
         whatsappStatus: "sent",
-        whatsappUrl,
         whatsappMessage,
       });
     } finally {

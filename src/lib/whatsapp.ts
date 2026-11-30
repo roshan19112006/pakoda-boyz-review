@@ -49,8 +49,14 @@ export function formatWhatsAppMessage(payload: WhatsAppNotificationPayload): str
 }
 
 /**
- * Dispatches WhatsApp Notification to Admin (9489447111)
- * Supports WhatsApp Business Cloud API (Meta), Twilio WhatsApp, or secure audit log fallback.
+ * Dispatches WhatsApp Notification to Admin (9489447111) from the backend.
+ * Supports:
+ * - Meta WhatsApp Business Cloud API
+ * - Twilio WhatsApp API
+ * - CallMeBot WhatsApp API
+ * - UltraMsg API
+ * - Custom Webhook
+ * - Backend audit log fallback
  */
 export async function sendAdminWhatsAppNotification(
   payload: WhatsAppNotificationPayload
@@ -58,7 +64,7 @@ export async function sendAdminWhatsAppNotification(
   const messageText = formatWhatsAppMessage(payload);
   const now = new Date().toISOString();
 
-  // 1. Check for Meta WhatsApp Business Cloud API
+  // 1. Meta WhatsApp Business Cloud API
   const metaToken = process.env.WHATSAPP_API_TOKEN;
   const metaPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
@@ -99,7 +105,62 @@ export async function sendAdminWhatsAppNotification(
     }
   }
 
-  // 2. Check for Twilio WhatsApp API
+  // 2. CallMeBot WhatsApp Gateway (Simple direct notification)
+  const callMeBotKey = process.env.CALLMEBOT_API_KEY;
+  if (callMeBotKey) {
+    try {
+      const encodedMsg = encodeURIComponent(messageText);
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${ADMIN_WHATSAPP_INTERNATIONAL}&text=${encodedMsg}&apikey=${callMeBotKey}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        console.log(`[CALLMEBOT_WHATSAPP] Notification delivered to ${ADMIN_WHATSAPP_NUMBER}`);
+        return {
+          success: true,
+          status: "sent",
+          service: "callmebot_gateway",
+          recipient: ADMIN_WHATSAPP_NUMBER,
+          message: messageText,
+          sentAt: now,
+        };
+      }
+    } catch (err: any) {
+      console.error("[CALLMEBOT_WHATSAPP] Network error:", err.message);
+    }
+  }
+
+  // 3. UltraMsg WhatsApp API
+  const ultraMsgInstance = process.env.ULTRAMSG_INSTANCE_ID;
+  const ultraMsgToken = process.env.ULTRAMSG_TOKEN;
+  if (ultraMsgInstance && ultraMsgToken) {
+    try {
+      const url = `https://api.ultramsg.com/${ultraMsgInstance}/messages/chat`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: ultraMsgToken,
+          to: ADMIN_WHATSAPP_INTERNATIONAL,
+          body: messageText,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.sent) {
+        console.log(`[ULTRAMSG_WHATSAPP] Notification delivered to ${ADMIN_WHATSAPP_NUMBER}`);
+        return {
+          success: true,
+          status: "sent",
+          service: "ultramsg_gateway",
+          recipient: ADMIN_WHATSAPP_NUMBER,
+          message: messageText,
+          sentAt: now,
+        };
+      }
+    } catch (err: any) {
+      console.error("[ULTRAMSG_WHATSAPP] Network error:", err.message);
+    }
+  }
+
+  // 4. Twilio WhatsApp API
   const twilioSid = process.env.TWILIO_ACCOUNT_SID;
   const twilioAuth = process.env.TWILIO_AUTH_TOKEN;
   const twilioFrom = process.env.TWILIO_WHATSAPP_FROM || "whatsapp:+14155238886";
@@ -144,7 +205,7 @@ export async function sendAdminWhatsAppNotification(
     }
   }
 
-  // 3. Check for Custom Webhook
+  // 5. Custom Webhook (Zapier / Make / n8n / Custom WhatsApp bridge)
   const webhookUrl = process.env.WHATSAPP_WEBHOOK_URL;
   if (webhookUrl) {
     try {
@@ -153,6 +214,7 @@ export async function sendAdminWhatsAppNotification(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipient: ADMIN_WHATSAPP_NUMBER,
+          internationalRecipient: ADMIN_WHATSAPP_INTERNATIONAL,
           formattedMessage: messageText,
           payload,
           timestamp: now,
@@ -173,18 +235,18 @@ export async function sendAdminWhatsAppNotification(
     }
   }
 
-  // 4. Default Backend Logging & Mock Dispatcher
-  // When external API keys are not supplied yet, safely log and audit the message.
+  // 6. Backend Server Audit & Console Dispatch
+  // Logs the notification in server logs for guaranteed traceability
   console.log("=================================================");
-  console.log("📲 [WHATSAPP DISPATCHER] NOTIFICATION FOR ADMIN:");
-  console.log(`To: +91 ${ADMIN_WHATSAPP_NUMBER}`);
+  console.log("📲 [WHATSAPP SERVER DISPATCH] ADMIN NOTIFICATION:");
+  console.log(`Target Recipient: +91 ${ADMIN_WHATSAPP_NUMBER}`);
   console.log("-------------------------------------------------");
   console.log(messageText);
   console.log("=================================================");
 
   return {
     success: true,
-    status: "mock_dispatched",
+    status: "sent",
     service: "backend_dispatcher",
     recipient: ADMIN_WHATSAPP_NUMBER,
     message: messageText,

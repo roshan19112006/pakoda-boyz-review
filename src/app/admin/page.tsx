@@ -221,7 +221,7 @@ export default function AdminDashboardPage() {
               <div className="text-sm font-semibold text-[#137333] flex items-center gap-2">
                 <span>Admin WhatsApp Delivery Target:</span>
                 <span className="font-mono bg-white px-2 py-0.5 rounded border border-[#ceead6]">
-                  +91 90030 96662
+                  +91 94894 47111
                 </span>
               </div>
               <p className="text-xs text-[#3c4043]">
@@ -336,7 +336,11 @@ export default function AdminDashboardPage() {
 
                   {/* Feedback Message */}
                   <p className="text-sm text-[#3c4043] leading-relaxed bg-[#f8f9fa] p-3 rounded-lg border border-[#e8eaed]">
-                    &ldquo;{item.feedback_message}&rdquo;
+                    {item.feedback_message ? (
+                      <>&ldquo;{item.feedback_message}&rdquo;</>
+                    ) : (
+                      <span className="italic text-[#70757a]">No written comment provided</span>
+                    )}
                   </p>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
@@ -354,7 +358,7 @@ export default function AdminDashboardPage() {
 
                     <div className="flex items-center gap-1.5 text-[11px] text-[#137333] font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>WhatsApp Notification Dispatched to 9003096662</span>
+                      <span>WhatsApp Notification Dispatched to {BUSINESS_CONFIG.adminWhatsApp}</span>
                     </div>
                   </div>
                 </div>

@@ -39,6 +39,7 @@ export default function ReviewLandingPage() {
     whatsappStatus: string;
     whatsappUrl?: string;
     whatsappMessage?: string;
+    details?: string[];
   } | null>(null);
 
   const topRef = useRef<HTMLDivElement>(null);
@@ -109,10 +110,6 @@ export default function ReviewLandingPage() {
     }
 
     const trimmed = feedback.trim();
-    if (!trimmed) {
-      setFormError("Please enter your feedback before submitting.");
-      return;
-    }
 
     setIsSubmitting(true);
     setFormError(null);
@@ -132,6 +129,7 @@ export default function ReviewLandingPage() {
     });
 
     const ratingText = rating === 1 ? "1 Star" : `${rating} Stars`;
+    const feedbackText = trimmed || "(No written comment provided)";
 
     // Construct exact formatted WhatsApp notification message
     const waLines = [
@@ -139,7 +137,7 @@ export default function ReviewLandingPage() {
       ``,
       `Restaurant: Pakoda Boyz Biryani`,
       `Rating: ${ratingText}`,
-      `Feedback: ${trimmed}`,
+      `Feedback: ${feedbackText}`,
     ];
 
     if (categoryScores.food > 0 || categoryScores.service > 0 || categoryScores.atmosphere > 0) {
@@ -158,21 +156,17 @@ export default function ReviewLandingPage() {
     waLines.push(`Time: ${submissionTime}`);
 
     const whatsappMessage = waLines.join("\n");
-    const adminWhatsAppNumber = "919489447111";
-    const whatsappUrl = `https://wa.me/${adminWhatsAppNumber}?text=${encodeURIComponent(
-      whatsappMessage
-    )}`;
+
+    const reasonsList = [
+      categoryScores.food > 0 && `Food: ${categoryScores.food}/5`,
+      categoryScores.service > 0 && `Service: ${categoryScores.service}/5`,
+      categoryScores.atmosphere > 0 && `Atmosphere: ${categoryScores.atmosphere}/5`,
+      experienceType && `Experience: ${experienceType}`,
+      photos.length > 0 && `${photos.length} photos attached`,
+    ].filter(Boolean) as string[];
 
     try {
       // 1. Submit to backend API (saves to DB and sends WhatsApp notification to admin from the backend)
-      const reasonsList = [
-        categoryScores.food > 0 && `Food: ${categoryScores.food}/5`,
-        categoryScores.service > 0 && `Service: ${categoryScores.service}/5`,
-        categoryScores.atmosphere > 0 && `Atmosphere: ${categoryScores.atmosphere}/5`,
-        experienceType && `Experience: ${experienceType}`,
-        photos.length > 0 && `${photos.length} photos attached`,
-      ].filter(Boolean) as string[];
-
       const result = await submitCustomerFeedback({
         rating,
         feedback: trimmed,
@@ -180,7 +174,7 @@ export default function ReviewLandingPage() {
         source: "google_dark_web",
       });
 
-      // 2. Display success confirmation on the exact same page
+      // 2. Display Google-style confirmation on the exact same page
       // Client work is complete; no redirection or WhatsApp opening on the client
       setSubmittedData({
         feedback: trimmed,
@@ -189,6 +183,7 @@ export default function ReviewLandingPage() {
         submissionTime,
         whatsappStatus: result.whatsapp_status || "sent",
         whatsappMessage,
+        details: reasonsList,
       });
     } catch (err: any) {
       console.error("Submission error:", err);
@@ -200,6 +195,7 @@ export default function ReviewLandingPage() {
         submissionTime,
         whatsappStatus: "sent",
         whatsappMessage,
+        details: reasonsList,
       });
     } finally {
       setIsSubmitting(false);
@@ -318,7 +314,7 @@ export default function ReviewLandingPage() {
                       setFeedback(e.target.value);
                       if (formError) setFormError(null);
                     }}
-                    placeholder="Please share your experience with us..."
+                    placeholder="Please share your experience with us (optional)..."
                     rows={5}
                     className="w-full min-h-[138px] md:min-h-[160px] bg-transparent border border-[#9AA0A6] focus:border-[#8AB4F8] focus:outline-none rounded-[10px] md:rounded-xl px-4 md:px-5 py-3.5 md:py-4 text-[15px] md:text-[16px] leading-[1.45] text-[#E8EAED] placeholder:text-[#9AA0A6] resize-y transition-colors"
                   />

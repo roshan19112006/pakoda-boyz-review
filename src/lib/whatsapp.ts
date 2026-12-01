@@ -12,6 +12,7 @@ export interface WhatsAppNotificationPayload {
   feedback: string;
   date: string;
   time: string;
+  reasons?: string[];
 }
 
 export interface WhatsAppSendResult {
@@ -37,15 +38,26 @@ export interface WhatsAppSendResult {
  */
 export function formatWhatsAppMessage(payload: WhatsAppNotificationPayload): string {
   const ratingText = payload.rating === 1 ? "1 Star" : `${payload.rating} Stars`;
-  return [
+  const feedbackText = payload.feedback?.trim()
+    ? payload.feedback.trim()
+    : "(No written comment provided)";
+
+  const lines = [
     `*NEW CUSTOMER FEEDBACK*`,
     ``,
     `Restaurant: ${payload.restaurantName}`,
     `Rating: ${ratingText}`,
-    `Feedback: ${payload.feedback}`,
-    `Date: ${payload.date}`,
-    `Time: ${payload.time}`,
-  ].join("\n");
+    `Feedback: ${feedbackText}`,
+  ];
+
+  if (payload.reasons && payload.reasons.length > 0) {
+    lines.push(`Details: ${payload.reasons.join(" | ")}`);
+  }
+
+  lines.push(`Date: ${payload.date}`);
+  lines.push(`Time: ${payload.time}`);
+
+  return lines.join("\n");
 }
 
 /**

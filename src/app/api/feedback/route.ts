@@ -24,22 +24,12 @@ export async function POST(req: NextRequest) {
     const reasons = Array.isArray(body.reasons) ? body.reasons : [];
     const source = body.source || "nfc_qr_landing";
 
-    // 1. Validation
+    // 1. Validation (rating must be 1 or 2; written comments are optional)
     if (!rating || (rating !== 1 && rating !== 2)) {
       return NextResponse.json(
         {
           success: false,
           error: "Invalid rating. Only private 1 or 2 star feedback is processed here.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!feedback || feedback.length === 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Please enter your feedback before submitting.",
         },
         { status: 400 }
       );
@@ -70,6 +60,7 @@ export async function POST(req: NextRequest) {
       feedback,
       date: submissionDate,
       time: submissionTime,
+      reasons,
     });
 
     // 3. Save to database
